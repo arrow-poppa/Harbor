@@ -1,3 +1,4 @@
+import aiSubtitles from "./zh/ai-subtitles";
 import forkUpdates from "./zh/fork-updates";
 import seekSteps from "./zh/seek-steps";
 import subtitleLineHotkeys from "./zh/subtitle-line-hotkeys";
@@ -395,6 +396,7 @@ const zh: Record<string, string> = {
   ...wordAudioSources,
   ...dictionaryDownloads,
   ...forkUpdates,
+  ...aiSubtitles,
 };
 
 export default zh;

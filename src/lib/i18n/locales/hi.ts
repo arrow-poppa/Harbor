@@ -1,3 +1,4 @@
+import aiSubtitles from "./hi/ai-subtitles";
 import forkUpdates from "./hi/fork-updates";
 import seekSteps from "./hi/seek-steps";
 import subtitleLineHotkeys from "./hi/subtitle-line-hotkeys";
@@ -388,6 +389,7 @@ const hi: Record<string, string> = {
   ...wordAudioSources,
   ...dictionaryDownloads,
   ...forkUpdates,
+  ...aiSubtitles,
 };
 
 export default hi;

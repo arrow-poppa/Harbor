@@ -15,6 +15,12 @@ import {
 import { PlayerNavigationProvider, type PlayerNavigation, type PlayerSrc } from "@/lib/view";
 import { effectiveBinding } from "@/lib/hotkeys";
 import { PlayerInteractionLockControls } from "@/components/player/player-interaction-lock";
+import { AiSubtitlesLongVideoPrompt } from "@/components/player/ai-subtitles-long-video-prompt";
+import { AiSubtitlesPill } from "@/components/player/ai-subtitles-pill";
+import {
+  publishAiSubtitlesHandle,
+  type AiSubtitlesMenuState,
+} from "@/components/player/subtitle-menu/ai-subtitles-store";
 import { usePlayerInteractionBlocker } from "./player/hooks/use-player-interaction-lock";
 
 export type HdrStagePayload = {
@@ -34,6 +40,7 @@ export type HdrStagePayload = {
   screenLocked: boolean;
   screenLockControlsVisible: boolean;
   hotkeys: Record<string, string>;
+  aiSubtitlesState?: AiSubtitlesMenuState | null;
 };
 
 function emitDead() {
@@ -189,6 +196,51 @@ function HdrOverlayChrome() {
     return () => window.removeEventListener("pointermove", onMove);
   }, []);
 
+  useEffect(() => {
+    const aiState = payload?.aiSubtitlesState ?? null;
+    if (!aiState) {
+      publishAiSubtitlesHandle(null);
+      return;
+    }
+    publishAiSubtitlesHandle({
+      state: aiState,
+      actions: {
+        generate: () => void hdrOverlayEmitAction("hdr-stage://ai-generate", {}),
+        regenerate: () => void hdrOverlayEmitAction("hdr-stage://ai-regenerate", {}),
+        cancel: () => void hdrOverlayEmitAction("hdr-stage://ai-cancel", {}),
+        selectTrack: (cacheKey, isPartial, secondary) =>
+          void hdrOverlayEmitAction("hdr-stage://ai-select", {
+            cacheKey,
+            isPartial,
+            secondary,
+          }),
+        dismissError: () => void hdrOverlayEmitAction("hdr-stage://ai-dismiss-error", {}),
+        toggleOrGenerate: () => {
+          void hdrOverlayEmitAction("hdr-stage://ai-toggle-or-generate", {});
+          return aiState.activeAiTrackVisible
+            ? "toggled-off"
+            : aiState.hasReadyTrack
+              ? "toggled-on"
+              : "started";
+        },
+        setCueBreaks: (cueBreaks) =>
+          void hdrOverlayEmitAction("hdr-stage://ai-set-cue-breaks", { cueBreaks }),
+        setSeriesMode: (mode) =>
+          void hdrOverlayEmitAction("hdr-stage://ai-set-series-mode", { mode }),
+        setSessionAuto: (enabled) =>
+          void hdrOverlayEmitAction("hdr-stage://ai-set-session-auto", { enabled }),
+        confirmLongVideo: () =>
+          void hdrOverlayEmitAction("hdr-stage://ai-confirm-long-video", {}),
+        dismissLongVideo: () =>
+          void hdrOverlayEmitAction("hdr-stage://ai-dismiss-long-video", {}),
+        openSaveFolder: () => void hdrOverlayEmitAction("hdr-stage://ai-open-save-folder", {}),
+        openSettings: () => void hdrOverlayEmitAction("hdr-stage://ai-open-settings", {}),
+        dismissReadyBanner: () => void hdrOverlayEmitAction("hdr-stage://ai-dismiss-ready", {}),
+      },
+    });
+    return () => publishAiSubtitlesHandle(null);
+  }, [payload?.aiSubtitlesState]);
+
   if (!payload) return <div className="fixed inset-0" style={{ background: "transparent" }} />;
   const { snap, src } = payload;
 
@@ -259,6 +311,8 @@ function HdrOverlayChrome() {
         download={download}
         sleep={undefined}
       />
+      {!payload.pipMode && <AiSubtitlesPill controlsVisible={payload.visible} />}
+      {!payload.pipMode && <AiSubtitlesLongVideoPrompt />}
       <PlayerInteractionLockControls
         enabled={payload.screenLockEnabled}
         locked={payload.screenLocked}

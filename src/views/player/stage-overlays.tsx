@@ -1,4 +1,6 @@
 import { memo } from "react";
+import { AiSubtitlesLongVideoPrompt } from "@/components/player/ai-subtitles-long-video-prompt";
+import { AiSubtitlesPill } from "@/components/player/ai-subtitles-pill";
 import { Anime4kIndicator } from "@/components/player/anime4k-indicator";
 import { SvpIndicator } from "@/components/player/svp-indicator";
 import { StatsOverlay } from "@/components/player/stats-overlay";
@@ -29,6 +31,7 @@ export const StageOverlays = memo(function StageOverlays({
   snap,
   engine,
   pipMode,
+  tenFoot = false,
   subShowInPip,
   subAssNative,
   showStats,
@@ -42,6 +45,7 @@ export const StageOverlays = memo(function StageOverlays({
   subDropToast,
   contentAdvisory,
   contentAdvisoryPosition,
+  topRightOccupied = false,
   onSubDelay,
   onEnterSync,
   chromeVisible,
@@ -50,6 +54,7 @@ export const StageOverlays = memo(function StageOverlays({
   snap: PlayerSnapshot;
   engine: "html5" | "mpv";
   pipMode: boolean;
+  tenFoot?: boolean;
   subShowInPip: boolean;
   subAssNative: boolean;
   showStats: boolean;
@@ -68,6 +73,7 @@ export const StageOverlays = memo(function StageOverlays({
     mpaRating?: string | null;
   };
   contentAdvisoryPosition: ContentAdvisoryPosition;
+  topRightOccupied?: boolean;
   onSubDelay: (sec: number) => void;
   onEnterSync?: () => void;
   chromeVisible: boolean;
@@ -125,6 +131,13 @@ export const StageOverlays = memo(function StageOverlays({
       {!pipMode && (
         <SvpIndicator engine={engine} chromeVisible={chromeVisible} suppressed={topVolumeShowing} />
       )}
+      {!pipMode && !tenFoot && (
+        <AiSubtitlesPill
+          topRightOccupied={topRightOccupied}
+          controlsVisible={chromeVisible}
+        />
+      )}
+      {!pipMode && !tenFoot && <AiSubtitlesLongVideoPrompt topRightOccupied={topRightOccupied} />}
       {holdSpeedActive && !pipMode && (
         <div className="pointer-events-none absolute left-1/2 top-8 z-30 flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-canvas/85 px-3.5 py-1.5 text-[13px] font-semibold text-ink backdrop-blur-md">
           {snap.rate}x<span className="font-normal text-ink-muted">{t("speed")}</span>

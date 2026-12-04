@@ -1,4 +1,5 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
+import { useAiSubtitlesHandle } from "@/components/player/subtitle-menu/ai-subtitles-store";
 import {
   HDR_OVERLAY_WINDOW_LABEL,
   HDR_STAGE_ADD_SUBTITLE,
@@ -47,16 +48,23 @@ export function HdrStageBridge({
   const navigation = usePlayerNavigation();
   const navigationRef = useRef(navigation);
   navigationRef.current = navigation;
+  const aiSubtitles = useAiSubtitlesHandle();
+  const aiSubtitlesRef = useRef(aiSubtitles);
+  aiSubtitlesRef.current = aiSubtitles;
+  const mergedPayload = useMemo(
+    () => ({ ...payload, aiSubtitlesState: aiSubtitles?.state ?? null }),
+    [payload, aiSubtitles?.state],
+  );
   const listening = useRef(false);
   const handlersRef = useRef(handlers);
   handlersRef.current = handlers;
-  const payloadRef = useRef(payload);
-  payloadRef.current = payload;
+  const payloadRef = useRef(mergedPayload);
+  payloadRef.current = mergedPayload;
 
   useEffect(() => {
     if (!active || !listening.current) return;
-    void hdrOverlayEmitProps(payload);
-  }, [active, payload]);
+    void hdrOverlayEmitProps(mergedPayload);
+  }, [active, mergedPayload]);
 
   useEffect(() => {
     if (!active) return;
@@ -131,6 +139,67 @@ export function HdrStageBridge({
       await bind("hdr-stage://activity", () => h().activity());
       await bind("hdr-stage://lock", () => h().lock());
       await bind("hdr-stage://unlock", () => h().unlock());
+      await bind("hdr-stage://ai-generate", () => aiSubtitlesRef.current?.actions.generate());
+      await bind("hdr-stage://ai-regenerate", () => aiSubtitlesRef.current?.actions.regenerate());
+      await bind("hdr-stage://ai-cancel", () => aiSubtitlesRef.current?.actions.cancel());
+      await bind("hdr-stage://ai-select", (p) => {
+        const req = p as Partial<{ cacheKey: string; isPartial: boolean; secondary: boolean }>;
+        if (typeof req.cacheKey === "string") {
+          aiSubtitlesRef.current?.actions.selectTrack(
+            req.cacheKey,
+            req.isPartial === true,
+            req.secondary === true,
+          );
+        }
+      });
+      await bind("hdr-stage://ai-dismiss-error", () =>
+        aiSubtitlesRef.current?.actions.dismissError(),
+      );
+      await bind("hdr-stage://ai-toggle-or-generate", () =>
+        aiSubtitlesRef.current?.actions.toggleOrGenerate(),
+      );
+      await bind("hdr-stage://ai-set-cue-breaks", (p) => {
+        const req = p as Partial<{ cueBreaks: "provider" | "speech" | "words" }>;
+        if (
+          req.cueBreaks === "provider" ||
+          req.cueBreaks === "speech" ||
+          req.cueBreaks === "words"
+        ) {
+          aiSubtitlesRef.current?.actions.setCueBreaks(req.cueBreaks);
+        }
+      });
+      await bind("hdr-stage://ai-set-series-mode", (p) => {
+        const req = p as Partial<{ mode: "inherit" | "always" | "missing" | "never" }>;
+        if (
+          req.mode === "inherit" ||
+          req.mode === "always" ||
+          req.mode === "missing" ||
+          req.mode === "never"
+        ) {
+          aiSubtitlesRef.current?.actions.setSeriesMode(req.mode);
+        }
+      });
+      await bind("hdr-stage://ai-set-session-auto", (p) => {
+        const req = p as Partial<{ enabled: boolean }>;
+        if (typeof req.enabled === "boolean") {
+          aiSubtitlesRef.current?.actions.setSessionAuto(req.enabled);
+        }
+      });
+      await bind("hdr-stage://ai-confirm-long-video", () =>
+        aiSubtitlesRef.current?.actions.confirmLongVideo(),
+      );
+      await bind("hdr-stage://ai-dismiss-long-video", () =>
+        aiSubtitlesRef.current?.actions.dismissLongVideo(),
+      );
+      await bind("hdr-stage://ai-open-save-folder", () =>
+        aiSubtitlesRef.current?.actions.openSaveFolder(),
+      );
+      await bind("hdr-stage://ai-open-settings", () =>
+        aiSubtitlesRef.current?.actions.openSettings(),
+      );
+      await bind("hdr-stage://ai-dismiss-ready", () =>
+        aiSubtitlesRef.current?.actions.dismissReadyBanner(),
+      );
       await bind("hdr-stage://request", () => {
         if (listening.current) void hdrOverlayEmitProps(payloadRef.current);
       });

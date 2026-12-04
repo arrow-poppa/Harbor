@@ -1,3 +1,4 @@
+import aiSubtitles from "./ru/ai-subtitles";
 import forkUpdates from "./ru/fork-updates";
 import seekSteps from "./ru/seek-steps";
 import subtitleLineHotkeys from "./ru/subtitle-line-hotkeys";
@@ -456,6 +457,7 @@ const ru: Record<string, string> = {
   ...wordAudioSources,
   ...dictionaryDownloads,
   ...forkUpdates,
+  ...aiSubtitles,
 };
 
 export default ru;

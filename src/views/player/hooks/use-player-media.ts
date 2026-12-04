@@ -40,6 +40,7 @@ import { useSubStyleApply } from "./use-sub-style-apply";
 import { useSubtitleLiftCover } from "@/lib/player/controls-inset";
 import { useAssNormalize } from "./use-ass-normalize";
 import { useTrackAutoload } from "./use-track-autoload";
+import { useAiSubtitles } from "./use-ai-subtitles";
 import { useSecondarySub } from "./use-secondary-sub";
 import { useAutoSync } from "./use-auto-sync";
 import { publishAutoSync } from "@/components/player/autosync/autosync-store";
@@ -70,6 +71,7 @@ export function usePlayerMedia(params: {
   castActiveRef: RefObject<boolean>;
   season: number | undefined;
   episode: number | undefined;
+  onOpenAiSettings?: () => void;
 }) {
   const {
     src,
@@ -88,6 +90,7 @@ export function usePlayerMedia(params: {
     castActiveRef,
     season,
     episode,
+    onOpenAiSettings,
   } = params;
 
   useWebviewMemory(engine === "mpv");
@@ -172,6 +175,23 @@ export function usePlayerMedia(params: {
     engine,
     settings,
     authKey,
+  });
+
+  useAiSubtitles({
+    src,
+    snap,
+    engine,
+    settings,
+    bridgeRef,
+    bridgeReady,
+    bridgeKey,
+    resolvedImdbId,
+    resolutionSettled,
+    subtitleSearchActive,
+    subtitlePreflightSettled,
+    season,
+    episode,
+    onOpenSettings: onOpenAiSettings,
   });
 
   const autoSync = useAutoSync({

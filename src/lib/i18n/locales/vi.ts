@@ -1,3 +1,4 @@
+import aiSubtitles from "./vi/ai-subtitles";
 import forkUpdates from "./vi/fork-updates";
 import seekSteps from "./vi/seek-steps";
 import subtitleLineHotkeys from "./vi/subtitle-line-hotkeys";
@@ -442,6 +443,7 @@ const vi: Record<string, string> = {
   ...wordAudioSources,
   ...dictionaryDownloads,
   ...forkUpdates,
+  ...aiSubtitles,
 };
 
 export default vi;

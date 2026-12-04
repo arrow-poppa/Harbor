@@ -1,3 +1,4 @@
+import aiSubtitles from "./ar/ai-subtitles";
 import forkUpdates from "./ar/fork-updates";
 import seekSteps from "./ar/seek-steps";
 import subtitleLineHotkeys from "./ar/subtitle-line-hotkeys";
@@ -446,6 +447,7 @@ const ar: Record<string, string> = {
   ...wordAudioSources,
   ...dictionaryDownloads,
   ...forkUpdates,
+  ...aiSubtitles,
 };
 
 export default ar;

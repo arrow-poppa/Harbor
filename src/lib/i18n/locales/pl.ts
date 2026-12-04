@@ -1,3 +1,4 @@
+import aiSubtitles from "./pl/ai-subtitles";
 import forkUpdates from "./pl/fork-updates";
 import seekSteps from "./pl/seek-steps";
 import subtitleLineHotkeys from "./pl/subtitle-line-hotkeys";
@@ -409,6 +410,7 @@ const pl: Record<string, string> = {
   ...wordAudioSources,
   ...dictionaryDownloads,
   ...forkUpdates,
+  ...aiSubtitles,
 };
 
 export default pl;

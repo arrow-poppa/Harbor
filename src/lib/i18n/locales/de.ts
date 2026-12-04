@@ -1,3 +1,4 @@
+import aiSubtitles from "./de/ai-subtitles";
 import forkUpdates from "./de/fork-updates";
 import seekSteps from "./de/seek-steps";
 import subtitleLineHotkeys from "./de/subtitle-line-hotkeys";
@@ -447,6 +448,7 @@ const de: Record<string, string> = {
   ...wordAudioSources,
   ...dictionaryDownloads,
   ...forkUpdates,
+  ...aiSubtitles,
 };
 
 export default de;

@@ -1,3 +1,4 @@
+import aiSubtitles from "./es/ai-subtitles";
 import forkUpdates from "./es/fork-updates";
 import seekSteps from "./es/seek-steps";
 import subtitleLineHotkeys from "./es/subtitle-line-hotkeys";
@@ -436,6 +437,7 @@ const es: Record<string, string> = {
   ...wordAudioSources,
   ...dictionaryDownloads,
   ...forkUpdates,
+  ...aiSubtitles,
 };
 
 export default es;

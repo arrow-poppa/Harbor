@@ -1,3 +1,4 @@
+import aiSubtitles from "./tr/ai-subtitles";
 import forkUpdates from "./tr/fork-updates";
 import seekSteps from "./tr/seek-steps";
 import subtitleLineHotkeys from "./tr/subtitle-line-hotkeys";
@@ -402,6 +403,7 @@ const tr: Record<string, string> = {
   ...wordAudioSources,
   ...dictionaryDownloads,
   ...forkUpdates,
+  ...aiSubtitles,
 };
 
 export default tr;

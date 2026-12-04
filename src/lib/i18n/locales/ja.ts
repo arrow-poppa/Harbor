@@ -1,3 +1,4 @@
+import aiSubtitles from "./ja/ai-subtitles";
 import forkUpdates from "./ja/fork-updates";
 import seekSteps from "./ja/seek-steps";
 import subtitleLineHotkeys from "./ja/subtitle-line-hotkeys";
@@ -442,6 +443,7 @@ const ja: Record<string, string> = {
   ...wordAudioSources,
   ...dictionaryDownloads,
   ...forkUpdates,
+  ...aiSubtitles,
 };
 
 export default ja;

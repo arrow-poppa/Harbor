@@ -1,3 +1,4 @@
+import aiSubtitles from "./ko/ai-subtitles";
 import forkUpdates from "./ko/fork-updates";
 import seekSteps from "./ko/seek-steps";
 import subtitleLineHotkeys from "./ko/subtitle-line-hotkeys";
@@ -401,6 +402,7 @@ const ko: Record<string, string> = {
   ...wordAudioSources,
   ...dictionaryDownloads,
   ...forkUpdates,
+  ...aiSubtitles,
 };
 
 export default ko;

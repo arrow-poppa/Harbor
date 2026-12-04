@@ -1,3 +1,4 @@
+import aiSubtitles from "./id/ai-subtitles";
 import forkUpdates from "./id/fork-updates";
 import seekSteps from "./id/seek-steps";
 import subtitleLineHotkeys from "./id/subtitle-line-hotkeys";
@@ -405,6 +406,7 @@ const id: Record<string, string> = {
   ...wordAudioSources,
   ...dictionaryDownloads,
   ...forkUpdates,
+  ...aiSubtitles,
 };
 
 export default id;
