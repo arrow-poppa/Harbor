@@ -83,11 +83,8 @@ jobs:
           bash scripts/macos-build-libmpv.sh "$PREFIX"
           echo "PKG_CONFIG_PATH=$PREFIX/lib/pkgconfig:${PKG_CONFIG_PATH:-}" >> "$GITHUB_ENV"
 
-      # Rust 1.100 moved build-script output folders, so ort-sys 2.0.0-rc.10
-      # copies DirectML.dll to a folder that no longer exists.
-      - uses: dtolnay/rust-toolchain@master
+      - uses: dtolnay/rust-toolchain@stable
         with:
-          toolchain: "1.99.1"
           targets: ${{ matrix.platform.target }}
 
       - uses: Swatinem/rust-cache@v2
@@ -336,7 +333,11 @@ jobs:
 
       - name: Build the Linux rpm
         if: contains(matrix.platform.runner, 'ubuntu')
-        run: pnpm tauri:build:linux-system --target ${{ matrix.platform.target }} --bundles rpm
+        # The AppImage build left read-only copies of the bundled runtime in the
+        # target folder, and the second build cannot overwrite them.
+        run: |
+          chmod -R u+w src-tauri/target/${{ matrix.platform.target }}/release
+          pnpm tauri:build:linux-system --target ${{ matrix.platform.target }} --bundles rpm
 
       - name: Verify macOS app dependencies
         if: contains(matrix.platform.runner, 'macos')
