@@ -1,6 +1,15 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  lstatSync,
+  mkdtempSync,
+  mkdirSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -85,6 +94,33 @@ test(
       run("Stage-OrtRuntimeDlls", releaseDir);
       assert.equal(readFileSync(join(releaseDir, "DirectML.dll"), "utf8"), "DirectML sample");
       assert.equal(existsSync(join(releaseDir, "onnxruntime.dll")), false);
+    } finally {
+      rmSync(scratch, { recursive: true, force: true });
+    }
+  },
+);
+
+test(
+  "Shipyard replaces symlinked runtime DLLs with real copies",
+  { skip: process.platform !== "win32" },
+  (t) => {
+    const scratch = mkdtempSync(join(tmpdir(), "harbor-ort-link-"));
+    try {
+      const releaseDir = join(scratch, "release");
+      run("Initialize-OrtRuntimeDirectories", releaseDir);
+      const cached = join(scratch, "DirectML.dll");
+      writeFileSync(cached, "DirectML sample");
+      const linked = join(releaseDir, "DirectML.dll");
+      try {
+        symlinkSync(cached, linked, "file");
+      } catch {
+        t.skip("creating symlinks needs Developer Mode or admin rights");
+        return;
+      }
+      run("Stage-OrtRuntimeDlls", releaseDir);
+      assert.equal(lstatSync(linked).isSymbolicLink(), false);
+      assert.equal(readFileSync(linked, "utf8"), "DirectML sample");
+      assert.equal(readFileSync(cached, "utf8"), "DirectML sample");
     } finally {
       rmSync(scratch, { recursive: true, force: true });
     }

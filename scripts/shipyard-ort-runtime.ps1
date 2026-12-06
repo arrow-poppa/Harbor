@@ -25,12 +25,29 @@ function Stage-OrtRuntimeDlls {
     Copy-Item -LiteralPath $dll.FullName -Destination (Join-Path $ReleaseDir $dll.Name) -Force
   }
 
+  # ort-sys 2.0.0-rc.14 and later place the runtime DLLs in release themselves,
+  # as symlinks into ort's download cache wherever Windows allows them (CI
+  # runners do). A link reports a length of 0 and would not survive packaging,
+  # so replace each link with a real copy of the file it points to.
+  $linked = @(Get-ChildItem -LiteralPath $ReleaseDir -File -Filter '*.dll' |
+    Where-Object { $_.Name -match $runtimePattern -and $_.LinkType })
+  foreach ($dll in $linked) {
+    $staged = "$($dll.FullName).staged"
+    [System.IO.File]::Copy($dll.FullName, $staged, $true)
+    Remove-Item -LiteralPath $dll.FullName -Force
+    Move-Item -LiteralPath $staged -Destination $dll.FullName
+  }
+
   $runtimeDlls = @(Get-ChildItem -LiteralPath $ReleaseDir -File -Filter '*.dll' |
     Where-Object { $_.Name -match $runtimePattern })
   # The pinned ort-sys Windows archive links the 303 MB onnxruntime.lib
   # statically into harbor.exe. It ships DirectML.dll but no onnxruntime.dll.
   # Fail if the DLL imported by the executable is absent or empty.
   if (-not ($runtimeDlls | Where-Object { $_.Name -ieq 'DirectML.dll' -and $_.Length -gt 0 })) {
+    foreach ($dir in @($ReleaseDir, $buildDir)) {
+      Get-ChildItem -LiteralPath $dir -File -Filter '*.dll' -ErrorAction SilentlyContinue |
+        ForEach-Object { Write-Host "  $($_.FullName) length=$($_.Length) link=$($_.LinkType)" }
+    }
     throw 'Sidecar Core did not stage a valid DirectML.dll'
   }
   $emptyDlls = @($runtimeDlls | Where-Object { $_.Length -le 0 })
